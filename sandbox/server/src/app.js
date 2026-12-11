@@ -1,7 +1,7 @@
 import express, { urlencoded } from "express";
 import morgan from "morgan";
-import { createPod } from "./servcies/pod.js";
-import { createService } from "./servcies/service.js";
+import { createPod } from "./kubernetes/pod.js";
+import { createService } from "./kubernetes/service.js";
 import { v7 as uuid } from "uuid";
 
 const app = express();
