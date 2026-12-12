@@ -18,7 +18,7 @@ export async function createPod(sandboxId) {
           ports: [{ containerPort: 5173, name: "http" }],
           resources: {
             limits: { cpu: "500m", memory: "1Gi" },
-            requests: { cpu: "250m", memory: "500Mi" },
+            requests: { cpu: "100m", memory: "500Mi" },
           },
         },
       ],
