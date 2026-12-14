@@ -71,15 +71,15 @@ app.get("/read-files", async (req, res) => {
 
   const results = await Promise.all(
     fileList.map(async (file) => {
-      const filePath = `${WORK_DIR}/${file}`;
+      const filePath = path.join(WORK_DIR, file);
       try {
         const content = await fs.promises.readFile(filePath, "utf-8");
         return {
-          [filePath]: content,
+          [filePath.replace(WORK_DIR, "")]: content,
         };
       } catch (err) {
         return {
-          [filePath]: `Error reading file: ${err.message}`,
+          [filePath.replace(WORK_DIR, "")]: `Error reading file: ${err.message}`,
         };
       }
     }),
