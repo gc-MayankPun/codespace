@@ -4,7 +4,7 @@ import { listFiles, readFiles, updateFiles } from "./tools.js";
 import { createAgent } from "langchain";
 
 const model = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   temperature: 0.7,
 });
 
@@ -13,11 +13,4 @@ const agent = createAgent({
   tools: [listFiles, readFiles, updateFiles],
 });
 
-await agent.invoke({
-  messages: [
-    {
-      role: "user",
-      content: "Change the background color to aesthetic modern dark gradient",
-    },
-  ],
-});
+export default agent;
