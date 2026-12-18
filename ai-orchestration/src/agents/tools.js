@@ -11,7 +11,7 @@ export const listFiles = tool(
       `http://sandbox-service-${config.context.projectId}:3000/list-files`,
     );
 
-    writer("Files listed successfully.\n");
+    writer("Files listed successfully." + "Files: " + response.data.files.join(",") + "\n");
     return JSON.stringify(response.data.files);
   },
   {
@@ -25,7 +25,7 @@ export const listFiles = tool(
 export const readFiles = tool(
   async ({ files = [] }, config) => {
     const writer = config.writer;
-    writer("Reading files...\n");
+    writer("Reading files..." + files.join(",") + "\n");
 
     const response = await axios.get(
       `http://sandbox-service-${config.context.projectId}:3000/read-files?files=${files.join(",")}`,
@@ -51,7 +51,7 @@ export const readFiles = tool(
 export const updateFiles = tool(
   async ({ files }, config) => {
     const writer = config.writer;
-    writer("Updating files...\n");
+    writer("Updating files..." + files.map((f) => f.file).join(",") + "\n");
 
     const response = await axios.patch(
       `http://sandbox-service-${config.context.projectId}:3000/update-files`,
