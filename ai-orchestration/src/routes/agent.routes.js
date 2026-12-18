@@ -6,7 +6,7 @@ const agentRouter = Router();
 agentRouter.post("/invoke", async (req, res) => {
   try {
     const { message, projectId } = req.body;
-    const response = await agent.invoke(
+    const response = await agent.stream(
       {
         messages: [
           {
@@ -15,8 +15,18 @@ agentRouter.post("/invoke", async (req, res) => {
           },
         ],
       },
-      { context: projectId },
+      {
+        context: {
+          projectId,
+        },
+        streamMode: "custom",
+      },
     );
+
+    for await (const chunk of response) {
+      console.log(chunk);
+    }
+
     res.json({ response });
   } catch (err) {
     console.error("Error invoking agent:", err);
