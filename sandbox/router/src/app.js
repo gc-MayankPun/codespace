@@ -70,7 +70,7 @@ server.on("upgrade", (req, socket, head) => {
   if (type === "agent") {
     const proxy = getAgentProxy(sandboxId);
     proxy.upgrade(req, socket, head);
-  } else if (type === "provide") {
+  } else if (type === "preview") {
     const proxy = getProxy(sandboxId);
     proxy.upgrade(req, socket, head);
   } else {
