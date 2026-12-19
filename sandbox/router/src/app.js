@@ -1,6 +1,7 @@
 import express from "express";
 import morgan from "morgan";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { createProxyServer } from "httpxy";
 import http from "http";
 
 const app = express();
@@ -17,6 +18,13 @@ app.get("/api/status/readyz", (req, res) => {
 const proxies = {};
 const agentProxies = {};
 
+// Shared WebSocket proxy
+const wsProxy = createProxyServer({ changeOrigin: true });
+
+wsProxy.on("error", (err, req, socket) => {
+  socket?.destroy();
+});
+
 function getProxy(sandboxId) {
   const target = `http://sandbox-service-${sandboxId}`;
 
@@ -24,7 +32,6 @@ function getProxy(sandboxId) {
     proxies[sandboxId] = createProxyMiddleware({
       target,
       changeOrigin: true,
-      ws: true,
     });
   }
 
@@ -38,7 +45,6 @@ function getAgentProxy(sandboxId) {
     agentProxies[sandboxId] = createProxyMiddleware({
       target,
       changeOrigin: true,
-      ws: true,
     });
   }
 
@@ -51,9 +57,13 @@ app.use((req, res, next) => {
 
   if (host.split(".")[1] === "agent") {
     return getAgentProxy(sandboxId)(req, res, next);
-  } else if (host.split(".")[1] === "preview") {
+  }
+
+  if (host.split(".")[1] === "preview") {
     return getProxy(sandboxId)(req, res, next);
   }
+
+  next();
 });
 
 const server = http.createServer(app);
@@ -67,12 +77,30 @@ server.on("upgrade", (req, socket, head) => {
     `WS upgrade request: ${host}, sandboxId: ${sandboxId}, type: ${type}`,
   );
 
+  socket.on("error", () => socket.destroy());
+
   if (type === "agent") {
-    const proxy = getAgentProxy(sandboxId);
-    proxy.upgrade(req, socket, head);
+    wsProxy
+      .ws(
+        req,
+        socket,
+        {
+          target: `http://sandbox-service-${sandboxId}:3000`,
+        },
+        head,
+      )
+      .catch(() => socket.destroy());
   } else if (type === "preview") {
-    const proxy = getProxy(sandboxId);
-    proxy.upgrade(req, socket, head);
+    wsProxy
+      .ws(
+        req,
+        socket,
+        {
+          target: `http://sandbox-service-${sandboxId}`,
+        },
+        head,
+      )
+      .catch(() => socket.destroy());
   } else {
     socket.destroy();
   }
