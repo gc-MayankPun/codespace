@@ -19,13 +19,6 @@ app.get("/api/status/readyz", (req, res) => {
 const proxies = {};
 const agentProxies = {};
 
-// Shared WebSocket proxy
-const wsProxy = createProxyServer({ changeOrigin: true });
-
-wsProxy.on("error", (err, req, socket) => {
-  socket?.destroy();
-});
-
 function getProxy(sandboxId) {
   const target = `http://sandbox-service-${sandboxId}`;
 
@@ -51,6 +44,13 @@ function getAgentProxy(sandboxId) {
 
   return agentProxies[sandboxId];
 }
+
+// Shared WebSocket proxy
+const wsProxy = createProxyServer({ changeOrigin: true });
+wsProxy.on("error", (err, req, socket) => {
+  console.error("WS proxy error:", err.message);
+  socket?.destroy();
+});
 
 app.use(async (req, res, next) => {
   const host = req.headers.host;
