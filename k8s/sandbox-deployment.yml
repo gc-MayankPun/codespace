@@ -38,6 +38,18 @@ spec:
               secretKeyRef:
                 name: database
                 key: REDIS_URL
+          
+          - name: MONGO_URI
+            valueFrom:
+              secretKeyRef:
+                name: database
+                key: SANDBOX
+          
+          - name: JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: jwt
+                key: JWT_SECRET
         readinessProbe:
           httpGet:
             path: /api/sandbox/health
