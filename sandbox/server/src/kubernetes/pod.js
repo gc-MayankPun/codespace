@@ -92,11 +92,11 @@ export async function createPod(sandboxId, projectId) {
               },
             },
             {
-              name: "AWS_ACCESS_KEY",
+              name: "AWS_SECRET_ACCESS_KEY",
               valueFrom: {
                 secretKeyRef: {
                   name: "aws",
-                  key: "AWS_ACCESS_KEY",
+                  key: "AWS_SECRET_ACCESS_KEY",
                 },
               },
             },
