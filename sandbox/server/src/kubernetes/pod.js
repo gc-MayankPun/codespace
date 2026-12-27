@@ -36,8 +36,8 @@ export async function createPod(sandboxId, projectId) {
           name: "sandbox-container",
           ports: [{ containerPort: 5173, name: "http" }],
           resources: {
-            limits: { cpu: "500m", memory: "1Gi" },
-            requests: { cpu: "100m", memory: "250Mi" },
+            limits: { cpu: "300m", memory: "512Mi" },
+            requests: { cpu: "50m", memory: "250Mi" },
           },
           volumeMounts: [
             {
@@ -52,7 +52,7 @@ export async function createPod(sandboxId, projectId) {
           name: "agent-container",
           ports: [{ containerPort: 3000, name: "http" }],
           resources: {
-            limits: { cpu: "500m", memory: "1Gi" },
+            limits: { cpu: "400m", memory: "512Mi" },
             requests: { cpu: "100m", memory: "250Mi" },
           },
           volumeMounts: [
@@ -68,8 +68,8 @@ export async function createPod(sandboxId, projectId) {
           name: "sync-agent-container",
           ports: [{ containerPort: 4000, name: "http" }],
           resources: {
-            limits: { cpu: "500m", memory: "1Gi" },
-            requests: { cpu: "250m", memory: "500Mi" },
+            limits: { cpu: "200m", memory: "768Mi" },
+            requests: { cpu: "50m", memory: "500Mi" },
           },
           volumeMounts: [
             {
